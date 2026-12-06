@@ -1,27 +1,10 @@
--- =====================================================================
--- University Records System - database schema (PostgreSQL >= 13)
---
--- Run as the schema OWNER role (uni_owner), NOT as the application role.
--- database/setup_db.sh creates the roles, the database and then runs:
---   schema.sql  ->  seed-data.sql  ->  grants (end of this file)
---
--- Two database accounts are used:
---   uni_owner : owns the schema (DDL). Used only by setup/migration.
---   uni_app   : used by the web application at runtime. Gets ONLY the
---               DML privileges it needs (least privilege), and can only
---               INSERT/SELECT on the audit log (append-only).
--- Passwords for both accounts come from .env and are NEVER stored here.
--- =====================================================================
-
 SET client_min_messages = warning;
 
 DROP SCHEMA IF EXISTS uni CASCADE;
 CREATE SCHEMA uni;
 SET search_path = uni;
 
--- ---------------------------------------------------------------------
 -- Roles, permissions and access-control configuration
--- ---------------------------------------------------------------------
 CREATE TABLE roles (
     id          SMALLSERIAL PRIMARY KEY,
     name        VARCHAR(32)  NOT NULL UNIQUE,
@@ -51,9 +34,7 @@ CREATE TABLE role_conflicts (
     CHECK (role_a < role_b)
 );
 
--- ---------------------------------------------------------------------
 -- Users, role assignment, sessions
--- ---------------------------------------------------------------------
 CREATE TABLE users (
     id              SERIAL PRIMARY KEY,
     username        VARCHAR(32)  NOT NULL UNIQUE
@@ -89,9 +70,7 @@ CREATE TABLE sessions (
 );
 CREATE INDEX sessions_user_idx ON sessions(user_id);
 
--- ---------------------------------------------------------------------
 -- Academic data
--- ---------------------------------------------------------------------
 CREATE TABLE students (
     id            SERIAL PRIMARY KEY,
     user_id       INTEGER UNIQUE REFERENCES users(id),   -- owner of the record
@@ -135,9 +114,7 @@ CREATE TABLE grades (
     updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- ---------------------------------------------------------------------
 -- Security audit log (append-only + hash chain)
--- ---------------------------------------------------------------------
 CREATE TABLE audit_log (
     id             BIGSERIAL PRIMARY KEY,
     ts             TIMESTAMPTZ  NOT NULL DEFAULT clock_timestamp(),
@@ -171,9 +148,7 @@ CREATE TRIGGER audit_log_no_truncate
     BEFORE TRUNCATE ON audit_log
     FOR EACH STATEMENT EXECUTE FUNCTION audit_log_block_modification();
 
--- ---------------------------------------------------------------------
 -- Reference data: roles, permissions, matrix, SoD conflicts
--- ---------------------------------------------------------------------
 INSERT INTO roles (name, description) VALUES
  ('STUDENT',   'Views own profile, enrollment and grades; updates own contact information'),
  ('LECTURER',  'Views students in assigned courses; creates/updates grades for assigned courses'),

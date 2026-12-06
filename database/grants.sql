@@ -1,15 +1,3 @@
--- =====================================================================
--- Least-privilege grants for the runtime application account.
--- Run as uni_owner after schema.sql. Variable :app_user is supplied by
--- database/setup_db.sh (psql -v app_user=...).
---
--- The application account:
---   * is NOT the owner of any object, so it cannot ALTER/DROP anything
---   * has no CREATE privilege on any schema
---   * cannot DELETE users, students, grades or audit records
---   * can only INSERT/SELECT on the audit log (append-only)
---   * can only UPDATE the specific columns it needs
--- =====================================================================
 SET search_path = uni;
 
 REVOKE ALL ON SCHEMA uni FROM PUBLIC;
