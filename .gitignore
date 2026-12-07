@@ -166,3 +166,9 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Coverage and OS metadata
+coverage/
+.DS_Store
+Thumbs.db
+
