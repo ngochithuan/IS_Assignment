@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}University Records System{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">University Records System</a>
+      <nav class="nav" aria-label="Primary">
+        {% if user %}
+          <ul class="nav-links">
+            {% if hasPerm('profile:read_own') %}
+              <li><a href="/me">My Profile</a></li>
+            {% endif %}
+            {% if hasPerm('student:read_all') %}
+              <li><a href="/students">Students</a></li>
+            {% endif %}
+            {% if hasPerm('course:read_all') or hasPerm('course:read_assigned') %}
+              <li><a href="/courses">Courses</a></li>
+            {% endif %}
+            {% if hasPerm('audit:read') %}
+              <li><a href="/audit">Audit Log</a></li>
+            {% endif %}
+            {% if hasPerm('acl:read') %}
+              <li><a href="/acl">Access Matrix</a></li>
+            {% endif %}
+            {% if hasPerm('user:manage') %}
+              <li><a href="/admin/users">Users</a></li>
+            {% endif %}
+          </ul>
+          <div class="nav-user">
+            <span class="user-name">{{ user.username }}</span>
+            {% if roles and roles.length %}
+              <span class="role-list">
+                {% for role in roles %}
+                  <span class="badge">{{ role }}</span>
+                {% endfor %}
+              </span>
+            {% endif %}
+            <form class="logout-form" method="post" action="/logout">
+              <input type="hidden" name="csrf_token" value="{{ csrfToken }}">
+              <button type="submit" class="btn btn-secondary">Logout</button>
+            </form>
+          </div>
+        {% else %}
+          <ul class="nav-links">
+            <li><a href="/login">Login</a></li>
+          </ul>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% if flashes and flashes.length %}
+      <section class="flashes" aria-live="polite">
+        {% for msg in flashes %}
+          <div class="flash flash-info" role="status">{{ msg }}</div>
+        {% endfor %}
+      </section>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>University Records System</p>
+    </div>
+  </footer>
+</body>
+</html>
