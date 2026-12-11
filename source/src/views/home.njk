@@ -1,0 +1,58 @@
+{% extends "base.njk" %}
+
+{% block title %}Dashboard — University Records System{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <h1>Welcome, {{ user.full_name }}</h1>
+    <p>Signed in as <strong>{{ user.username }}</strong>.</p>
+
+    {% if roles and roles.length %}
+      <p>
+        Assigned roles:
+        <span class="role-list">
+          {% for role in roles %}
+            <span class="badge">{{ role }}</span>
+          {% endfor %}
+        </span>
+      </p>
+    {% else %}
+      <div class="flash flash-warning" role="status">
+        No roles are currently assigned to your account. By default-deny policy, no academic or administrative operations are available until an administrator assigns a role.
+      </div>
+    {% endif %}
+  </section>
+
+  {% set hasStudent = hasPerm('profile:read_own') or hasPerm('enrollment:read_own') or hasPerm('grade:read_own') %}
+  {% set hasStudents = hasPerm('student:read_all') or hasPerm('student:create') %}
+  {% set hasCourses = hasPerm('course:read_assigned') or hasPerm('course:read_all') %}
+  {% set hasAudit = hasPerm('audit:read') %}
+  {% set hasAcl = hasPerm('acl:read') %}
+  {% set hasAdmin = hasPerm('user:manage') or hasPerm('role:assign') %}
+
+  {% if hasStudent or hasStudents or hasCourses or hasAudit or hasAcl or hasAdmin %}
+    <section class="card">
+      <h2>Available Actions</h2>
+      <div class="actions">
+        {% if hasStudent %}
+          <a class="btn btn-primary" href="/me">My Profile &amp; Grades</a>
+        {% endif %}
+        {% if hasStudents %}
+          <a class="btn btn-primary" href="/students">Manage Students</a>
+        {% endif %}
+        {% if hasCourses %}
+          <a class="btn btn-primary" href="/courses">View Courses</a>
+        {% endif %}
+        {% if hasAudit %}
+          <a class="btn btn-primary" href="/audit">Security Audit Log</a>
+        {% endif %}
+        {% if hasAcl %}
+          <a class="btn btn-secondary" href="/acl">Access Matrix</a>
+        {% endif %}
+        {% if hasAdmin %}
+          <a class="btn btn-primary" href="/admin/users">User &amp; Role Administration</a>
+        {% endif %}
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}
