@@ -8,6 +8,8 @@ npm-debug.log*
 # local scratch
 evidence/html/
 
+task.xlsx
+
 # Copy to .env and fill in real values. .env is git-ignored: NEVER commit it.
 DB_HOST=127.0.0.1
 DB_PORT=5432
