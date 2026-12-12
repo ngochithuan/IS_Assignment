@@ -1,0 +1,151 @@
+{% extends "base.njk" %}
+
+{% block title %}User Administration — University Records System{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <h1>User &amp; Role Administration</h1>
+    <p>Create accounts, toggle account status, and manage role assignments with Separation of Duties enforced.</p>
+  </section>
+
+  {% if hasPerm('user:manage') %}
+    <section class="card">
+      <h2>Create User Account</h2>
+      <form method="post" action="/admin/users/new">
+        <input type="hidden" name="csrf_token" value="{{ csrfToken }}">
+
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" required>
+        </div>
+
+        <div class="field">
+          <label for="full_name">Full Name</label>
+          <input type="text" id="full_name" name="full_name" required>
+        </div>
+
+        <div class="field">
+          <label for="password">Initial Password</label>
+          <input type="password" id="password" name="password" autocomplete="new-password" required>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Create User</button>
+        </div>
+      </form>
+    </section>
+  {% endif %}
+
+  <section class="card">
+    <h2>User Accounts</h2>
+    {% if users and users.length %}
+      <table>
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Full Name</th>
+            <th>Status</th>
+            <th>Assigned Roles</th>
+            {% if hasPerm('role:assign') %}
+              <th>Assign Role</th>
+            {% endif %}
+            {% if hasPerm('user:manage') %}
+              <th>Account Status</th>
+            {% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+            <tr>
+              <td>{{ u.username }}</td>
+              <td>{{ u.full_name }}</td>
+              <td>{% if u.is_active %}Active{% else %}Disabled{% endif %}</td>
+              <td>
+                {% if u.roles and u.roles.length %}
+                  <span class="role-list">
+                    {% for r in u.roles %}
+                      <span class="badge">{{ r }}</span>
+                      {% if hasPerm('role:assign') and user and u.id != user.id %}
+                        <form class="logout-form" method="post" action="/admin/users/{{ u.id }}/roles">
+                          <input type="hidden" name="csrf_token" value="{{ csrfToken }}">
+                          <input type="hidden" name="role" value="{{ r }}">
+                          <input type="hidden" name="action" value="remove">
+                          <button type="submit" class="btn btn-secondary">Remove</button>
+                        </form>
+                      {% endif %}
+                    {% endfor %}
+                  </span>
+                {% else %}
+                  <span>None</span>
+                {% endif %}
+              </td>
+              {% if hasPerm('role:assign') %}
+                <td>
+                  {% if user and u.id == user.id %}
+                    <span>Self-modification prohibited</span>
+                  {% else %}
+                    <form method="post" action="/admin/users/{{ u.id }}/roles">
+                      <input type="hidden" name="csrf_token" value="{{ csrfToken }}">
+                      <input type="hidden" name="action" value="assign">
+                      <select name="role" aria-label="Role for {{ u.username }}" required>
+                        {% for role in roles %}
+                          <option value="{{ role.name }}">{{ role.name }}</option>
+                        {% endfor %}
+                      </select>
+                      <button type="submit" class="btn btn-primary">Assign</button>
+                    </form>
+                  {% endif %}
+                </td>
+              {% endif %}
+              {% if hasPerm('user:manage') %}
+                <td>
+                  {% if user and u.id == user.id %}
+                    <span>Current account</span>
+                  {% elif u.is_active %}
+                    <form method="post" action="/admin/users/{{ u.id }}/status">
+                      <input type="hidden" name="csrf_token" value="{{ csrfToken }}">
+                      <input type="hidden" name="action" value="disable">
+                      <button type="submit" class="btn btn-danger">Disable</button>
+                    </form>
+                  {% else %}
+                    <form method="post" action="/admin/users/{{ u.id }}/status">
+                      <input type="hidden" name="csrf_token" value="{{ csrfToken }}">
+                      <input type="hidden" name="action" value="enable">
+                      <button type="submit" class="btn btn-primary">Enable</button>
+                    </form>
+                  {% endif %}
+                </td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No users found.</p>
+    {% endif %}
+  </section>
+
+  {% if conflicts and conflicts.length %}
+    <section class="card">
+      <h2>Separation of Duties Constraints</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Role A</th>
+            <th>Role B</th>
+            <th>Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in conflicts %}
+            <tr>
+              <td><span class="badge">{{ c.role_a }}</span></td>
+              <td><span class="badge">{{ c.role_b }}</span></td>
+              <td>{{ c.reason }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  {% endif %}
+{% endblock %}
