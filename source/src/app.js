@@ -6,7 +6,8 @@ const express = require('express');
 const cookieParser = require('cookie-parser');
 const nunjucks = require('nunjucks');
 
-const ROOT = path.resolve(__dirname, '..');
+// Repository root: the single .env file lives there (shared with database/ and tests/).
+const ROOT = path.resolve(__dirname, '..', '..');
 require('dotenv').config({ path: path.join(ROOT, '.env'), quiet: true });
 
 const { createPool, RequestDb } = require('./lib/db');

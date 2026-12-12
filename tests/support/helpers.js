@@ -29,7 +29,7 @@ const PASSWORDS = {
 let app = null;
 function getApp() {
   if (!app) {
-    const { createApp } = require(path.join(ROOT, 'source', 'app'));
+    const { createApp } = require(path.join(ROOT, 'source', 'src', 'app'));
     app = createApp({ DB_NAME: TEST_DB });
   }
   return app;
