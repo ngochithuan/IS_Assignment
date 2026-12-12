@@ -1,0 +1,40 @@
+{% extends "base.njk" %}
+
+{% block title %}Grades: {{ s.full_name }} — University Records System{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <h1>Grades — {{ s.full_name }} ({{ s.student_code }})</h1>
+
+    {% if rows and rows.length %}
+      <table>
+        <thead>
+          <tr>
+            <th>Course Code</th>
+            <th>Title</th>
+            <th>Credits</th>
+            <th>Score</th>
+            <th>Updated At</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+            <tr>
+              <td>{{ r.code }}</td>
+              <td>{{ r.title }}</td>
+              <td>{{ r.credits }}</td>
+              <td>{{ r.score if r.score !== null else '—' }}</td>
+              <td>{{ r.updated_at | datetime if r.updated_at else '—' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No grades available.</p>
+    {% endif %}
+
+    <div class="actions">
+      <a class="btn btn-secondary" href="/students/{{ s.id }}">Back to Profile</a>
+    </div>
+  </section>
+{% endblock %}

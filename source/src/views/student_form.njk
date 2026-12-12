@@ -1,0 +1,55 @@
+{% extends "base.njk" %}
+
+{% block title %}{% if s %}Edit Student{% else %}New Student{% endif %} — University Records System{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <h1>{% if s %}Edit Student ({{ s.student_code }}){% else %}New Student{% endif %}</h1>
+
+    <form method="post" action="{% if s %}/students/{{ s.id }}/edit{% else %}/students/new{% endif %}">
+      <input type="hidden" name="csrf_token" value="{{ csrfToken }}">
+
+      {% if not s %}
+        <div class="field">
+          <label for="student_code">Student Code</label>
+          <input type="text" id="student_code" name="student_code" required>
+        </div>
+
+        <div class="field">
+          <label for="username">Linked Username (optional)</label>
+          <input type="text" id="username" name="username">
+        </div>
+      {% endif %}
+
+      <div class="field">
+        <label for="full_name">Full Name</label>
+        <input type="text" id="full_name" name="full_name" value="{{ s.full_name if s else '' }}" required>
+      </div>
+
+      <div class="field">
+        <label for="date_of_birth">Date of Birth (YYYY-MM-DD)</label>
+        <input type="text" id="date_of_birth" name="date_of_birth" value="{{ s.date_of_birth | date if s and s.date_of_birth else '' }}">
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" value="{{ s.email if s and s.email else '' }}">
+      </div>
+
+      <div class="field">
+        <label for="phone">Phone</label>
+        <input type="text" id="phone" name="phone" value="{{ s.phone if s and s.phone else '' }}">
+      </div>
+
+      <div class="field">
+        <label for="address">Address</label>
+        <input type="text" id="address" name="address" value="{{ s.address if s and s.address else '' }}">
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn btn-primary">{% if s %}Save Changes{% else %}Create Student{% endif %}</button>
+        <a class="btn btn-secondary" href="{% if s %}/students/{{ s.id }}{% else %}/students{% endif %}">Cancel</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

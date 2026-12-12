@@ -1,0 +1,101 @@
+{% extends "base.njk" %}
+
+{% block title %}{{ course.code }} — University Records System{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <h1>{{ course.code }} — {{ course.title }}</h1>
+    <p><strong>Credits:</strong> {{ course.credits }}</p>
+    <p><strong>Assigned Lecturers:</strong> {{ lecturers or 'None assigned' }}</p>
+    <div class="actions">
+      <a class="btn btn-secondary" href="/courses">Back to Courses</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Course Roster</h2>
+    {% if roster and roster.length %}
+      <table>
+        <thead>
+          <tr>
+            <th>Student Code</th>
+            <th>Full Name</th>
+            {% if showGrades %}
+              <th>Score</th>
+              <th>Updated At</th>
+            {% endif %}
+            {% if canGrade %}
+              <th>Update Grade</th>
+            {% endif %}
+            {% if hasPerm('enrollment:manage') %}
+              <th>Enrollment</th>
+            {% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in roster %}
+            <tr>
+              <td><a href="/students/{{ r.student_id }}">{{ r.student_code }}</a></td>
+              <td>{{ r.full_name }}</td>
+              {% if showGrades %}
+                <td>{{ r.score if r.score !== null else '—' }}</td>
+                <td>{{ r.updated_at | datetime if r.updated_at else '—' }}</td>
+              {% endif %}
+              {% if canGrade %}
+                <td>
+                  {% if user and r.user_id == user.id %}
+                    <span>Self-grading prohibited</span>
+                  {% else %}
+                    <form method="post" action="/courses/{{ course.id }}/grades">
+                      <input type="hidden" name="csrf_token" value="{{ csrfToken }}">
+                      <input type="hidden" name="enrollment_id" value="{{ r.enrollment_id }}">
+                      <input type="text" name="score" value="{{ r.score if r.score !== null else '' }}" aria-label="Score for {{ r.student_code }}" required>
+                      <button type="submit" class="btn btn-primary">Save</button>
+                    </form>
+                  {% endif %}
+                </td>
+              {% endif %}
+              {% if hasPerm('enrollment:manage') %}
+                <td>
+                  {% if r.score === null %}
+                    <form method="post" action="/enrollments/{{ r.enrollment_id }}/delete">
+                      <input type="hidden" name="csrf_token" value="{{ csrfToken }}">
+                      <button type="submit" class="btn btn-danger">Remove</button>
+                    </form>
+                  {% else %}
+                    <span>Graded</span>
+                  {% endif %}
+                </td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No students enrolled in this course.</p>
+    {% endif %}
+  </section>
+
+  {% if hasPerm('enrollment:manage') %}
+    <section class="card">
+      <h2>Enroll Student</h2>
+      <form method="post" action="/enrollments">
+        <input type="hidden" name="csrf_token" value="{{ csrfToken }}">
+        <input type="hidden" name="course_id" value="{{ course.id }}">
+
+        <div class="field">
+          <label for="student_id">Student</label>
+          <select id="student_id" name="student_id" required>
+            {% for st in students %}
+              <option value="{{ st.id }}">{{ st.student_code }} — {{ st.full_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Enroll</button>
+        </div>
+      </form>
+    </section>
+  {% endif %}
+{% endblock %}
