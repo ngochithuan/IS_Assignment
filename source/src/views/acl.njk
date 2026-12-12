@@ -1,0 +1,110 @@
+{% extends "base.njk" %}
+
+{% block title %}Access-Control Configuration — University Records System{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <h1>Access-Control Configuration (Read-Only)</h1>
+    <p>Explicit allow-list RBAC policy with default deny and static Separation of Duties constraints.</p>
+  </section>
+
+  <section class="card">
+    <h2>Roles</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Role</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in roles %}
+          <tr>
+            <td><span class="badge">{{ r.name }}</span></td>
+            <td>{{ r.description }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Role-Permission Allow-List</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Role</th>
+          <th>Permission</th>
+          <th>Scope / Condition</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in permissions %}
+          <tr>
+            <td><span class="badge">{{ p.role_name }}</span></td>
+            <td>{{ p.perm_code }}</td>
+            <td>{{ p.scope }}</td>
+            <td>{{ p.perm_description }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Separation of Duties Conflicts</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Role A</th>
+          <th>Role B</th>
+          <th>Reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in conflicts %}
+          <tr>
+            <td><span class="badge">{{ c.role_a }}</span></td>
+            <td><span class="badge">{{ c.role_b }}</span></td>
+            <td>{{ c.reason }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>User Role Assignments</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Full Name</th>
+          <th>Status</th>
+          <th>Roles</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in userRoles %}
+          <tr>
+            <td>{{ u.username }}</td>
+            <td>{{ u.full_name }}</td>
+            <td>{% if u.is_active %}Active{% else %}Disabled{% endif %}</td>
+            <td>
+              {% if u.roles and u.roles.length %}
+                <span class="role-list">
+                  {% for r in u.roles %}
+                    <span class="badge">{{ r }}</span>
+                  {% endfor %}
+                </span>
+              {% else %}
+                <span>None</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+{% endblock %}

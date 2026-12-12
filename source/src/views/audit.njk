@@ -1,0 +1,91 @@
+{% extends "base.njk" %}
+
+{% block title %}Security Audit Log — University Records System{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <h1>Security Audit Log</h1>
+    <p>Append-only, hash-chained security event log (read-only).</p>
+
+    {% if verification %}
+      {% if verification.ok %}
+        <div class="flash flash-success" role="status">
+          Hash chain intact ({{ verification.checked }} entries verified).
+        </div>
+      {% else %}
+        <div class="flash flash-error" role="alert">
+          Hash chain verification failed at entry #{{ verification.firstBad }} ({{ verification.checked }} entries checked).
+        </div>
+      {% endif %}
+    {% endif %}
+
+    <form method="get" action="/audit">
+      <div class="field">
+        <label for="result">Result</label>
+        <select id="result" name="result">
+          <option value="">All</option>
+          <option value="SUCCESS"{% if filters.result == 'SUCCESS' %} selected{% endif %}>SUCCESS</option>
+          <option value="FAILURE"{% if filters.result == 'FAILURE' %} selected{% endif %}>FAILURE</option>
+          <option value="DENIED"{% if filters.result == 'DENIED' %} selected{% endif %}>DENIED</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="event_type">Event Type</label>
+        <select id="event_type" name="event_type">
+          <option value="">All</option>
+          {% for ev in eventTypes %}
+            <option value="{{ ev }}"{% if filters.event_type == ev %} selected{% endif %}>{{ ev }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="actor">Actor Username</label>
+        <input type="text" id="actor" name="actor" value="{{ filters.actor }}">
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a class="btn btn-secondary" href="/audit?verify=1">Verify Hash Chain</a>
+        <a class="btn btn-secondary" href="/audit">Reset</a>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Audit Entries</h2>
+    {% if rows and rows.length %}
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Timestamp</th>
+            <th>Actor</th>
+            <th>Event</th>
+            <th>Target</th>
+            <th>Result</th>
+            <th>IP</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+            <tr class="audit-row">
+              <td>{{ r.id }}</td>
+              <td>{{ r.ts | datetime }}</td>
+              <td>{{ r.actor_username or 'anonymous' }}</td>
+              <td>{{ r.event_type }}</td>
+              <td>{{ r.target or '—' }}</td>
+              <td><span class="badge">{{ r.result }}</span></td>
+              <td>{{ r.source_ip or '—' }}</td>
+              <td>{{ r.details_text }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No audit log entries match the selected filters.</p>
+    {% endif %}
+  </section>
+{% endblock %}
