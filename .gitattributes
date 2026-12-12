@@ -1,0 +1,4 @@
+# Keep Unix line endings for files read by bash/psql, also on Windows checkouts
+*.sh   text eol=lf
+*.sql  text eol=lf
+.env*  text eol=lf

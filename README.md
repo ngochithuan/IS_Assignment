@@ -7,6 +7,8 @@ record-level access control.
 **Stack:** Node.js 20+, Express 5, Nunjucks (auto-escaping), PostgreSQL 14+,
 Argon2id password hashing. Tests: Mocha + Supertest.
 
+Video demo link: https://drive.google.com/file/d/1lLm5gO__TzeXi-r9x3-1z-sdwFCVX9q3/view?usp=sharing
+
 ## 1. Repository layout
 
 ```
@@ -31,33 +33,157 @@ evidence/               generated test results and screenshots
 docs/                   threat-model review and record-level constraint notes
 ```
 
-## 2. Prerequisites
+## 2. Prerequisites (once per machine)
 
-- Node.js 20 or newer and npm
-- PostgreSQL 14 or newer, running locally, with `psql` on the PATH
-- A PostgreSQL superuser (default `postgres`) that `psql -h 127.0.0.1 -U postgres`
-  can log in as (via `~/.pgpass`, `PGPASSWORD` or `trust` auth). It is used **only**
-  by `setup_db.sh` to create the roles and databases.
-- Optional: Chromium or Google Chrome, for `npm run evidence` screenshots
+| Software | Version | Check with |
+|---|---|---|
+| Node.js + npm | 20 or newer (22 LTS recommended) | `node -v`, `npm -v` |
+| PostgreSQL server + `psql` client | 14 or newer | `psql --version` |
+| Git (on Windows: Git for Windows, which includes **Git Bash**) | any | `git --version` |
+| Chromium / Google Chrome (optional, for `npm run evidence`) | any | |
 
-## 3. Setup
+`database/setup_db.sh` logs in to PostgreSQL **over TCP** (`-h 127.0.0.1`) as a
+superuser, so that superuser needs a password (or a `~/.pgpass` entry).
+
+### Linux (Ubuntu / Debian)
 
 ```bash
-# 1. Install dependencies (from the repository root)
-npm install
-
-# 2. Create the configuration file and set real passwords / secret
-cp .env.example .env
-#    edit .env: DB_OWNER_PASSWORD, DB_APP_PASSWORD, SECRET_KEY
-#    SECRET_KEY: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-
-# 3. Create the database (roles uni_owner / uni_app, schema, seed data, grants)
-npm run setup-db
-
-# 4. Start the application
-npm start
-#    -> Server running on http://localhost:5000   (PORT in .env)
+sudo apt update
+sudo apt install -y postgresql postgresql-contrib git
+sudo systemctl enable --now postgresql
+# Give the superuser a password (TCP logins need one):
+sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'choose-a-password';"
+# Node.js 22 LTS: install from https://nodejs.org or with nvm (`nvm install 22`).
+# The apt package of older Ubuntu releases is too old.
 ```
+
+Arch Linux: `sudo pacman -S postgresql nodejs npm git`, then
+`sudo -iu postgres initdb -D /var/lib/postgres/data`,
+`sudo systemctl enable --now postgresql` and the `ALTER USER` command above.
+
+### macOS (Homebrew)
+
+```bash
+brew install postgresql@17 node git
+brew services start postgresql@17
+echo 'export PATH="$(brew --prefix postgresql@17)/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
+```
+
+Homebrew creates a superuser named after **your macOS account, without a
+password**: in `.env` set `PG_SUPERUSER=<your macOS username>` and leave
+`PG_SUPERUSER_PASSWORD` empty. Port 5000 is used by the AirPlay Receiver on
+recent macOS versions, so set `PORT=5050`.
+
+### Windows 10 / 11
+
+1. Install Node.js LTS (https://nodejs.org), PostgreSQL (EDB installer from
+   https://www.postgresql.org/download/windows/; **remember the password you set
+   for `postgres`**) and Git for Windows.
+2. Add `C:\Program Files\PostgreSQL\<version>\bin` to the `Path` environment
+   variable so that `psql` works, then open a new terminal.
+3. Run **all commands below in Git Bash** (the database script is a bash script).
+   Alternative: use WSL 2 with Ubuntu and follow the Linux steps.
+
+The repository forces Unix line endings for `*.sh`, `*.sql` and `.env*`
+(`.gitattributes`), and the script ignores Windows line endings in `.env`.
+
+## 3. First-time setup after cloning
+
+Run every command from the repository root.
+
+**Step 1 – Get the code**
+
+```bash
+git clone https://github.com/ngochithuan/IS_Assignment.git
+cd IS_Assignment
+```
+
+**Step 2 – Install the dependencies**
+
+```bash
+npm install
+```
+
+A warning that install scripts for `argon2` were blocked is expected: the
+package ships prebuilt binaries for Windows, macOS and Linux.
+
+**Step 3 – Create `.env`**
+
+```bash
+cp .env.example .env
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"   # -> value for SECRET_KEY
+```
+
+Open `.env` in an editor and set:
+
+| Variable | What to put |
+|---|---|
+| `PG_SUPERUSER` | `postgres` (Linux, Windows) or your macOS username (Homebrew) |
+| `PG_SUPERUSER_PASSWORD` | the superuser password; leave empty to type it when asked |
+| `DB_OWNER_PASSWORD` | any new password for the schema owner `uni_owner` |
+| `DB_APP_PASSWORD` | any new password for the application account `uni_app` |
+| `SECRET_KEY` | the 64-character value printed by the command above |
+| `PORT` | `5000`, or another free port such as `5050` |
+
+Use only letters, digits, `-` and `_` in the passwords (the file is read by both
+bash and Node.js). The two `DB_*_PASSWORD` accounts are created by the next step;
+they do not need to exist beforehand.
+
+**Step 4 – Check that PostgreSQL is reachable**
+
+```bash
+psql -h 127.0.0.1 -U postgres -d postgres -c "SELECT version();"
+```
+
+(Use your `PG_SUPERUSER` instead of `postgres` on macOS.) If this fails, fix the
+PostgreSQL installation first: the next step uses exactly this connection.
+
+**Step 5 – Create the database**
+
+```bash
+npm run setup-db
+```
+
+Expected output:
+
+```
+==> [superuser] roles and database 'unirecords'
+==> [superuser] lock down public schema
+==> [owner] schema.sql
+==> [owner] seed-data.sql
+==> [owner] grants.sql (least privilege for uni_app)
+==> done: database 'unirecords' ready
+```
+
+**Step 6 – Start the application**
+
+```bash
+npm start
+#    -> Server running on http://localhost:5000   (the PORT from .env)
+```
+
+Open `http://localhost:<PORT>/login` and sign in, for example as `sv001` /
+`Student#Demo2026` (all accounts in section 4). Stop the server with `Ctrl+C`.
+
+**Step 7 – Optional checks**
+
+```bash
+npm test           # 35 passing; uses its own database unirecords_test
+npm run evidence   # screenshots in evidence/screenshots/ (needs Chromium/Chrome)
+```
+
+### Updating after `git pull`
+
+```bash
+git pull
+npm install            # dependencies may have changed
+npm run setup-db       # only if database/ changed; this RESETS all data
+# stop the running server (Ctrl+C), then
+npm start
+```
+
+`git diff --stat HEAD@{1} -- database/ package.json` shows whether the database
+files or the dependencies changed in the last pull.
 
 `npm run setup-db` drops and recreates the database, so it can also be used to
 reset all data (for example before recording the demo).
@@ -131,6 +257,9 @@ and rejected operations, hashed passwords, audit-log entries, test results) to
 |---|---|
 | `npm install` warns that install scripts for `argon2` were blocked | Prebuilt binaries are used, so this is normally harmless. If `argon2` fails to load, run `npm install-scripts approve argon2` and `npm install` again. |
 | `EADDRINUSE` when starting | Another program uses the port: change `PORT` in `.env`. |
-| `setup_db.sh` cannot connect as `postgres` | Make sure the superuser can log in over TCP (`~/.pgpass` or `PGPASSWORD`), or set `PG_SUPERUSER` in `.env`. |
+| `setup_db.sh`: `password authentication failed for user "postgres"` or `connection refused` | Run the check of Step 4. Set `PG_SUPERUSER` / `PG_SUPERUSER_PASSWORD` in `.env` correctly (Linux: `ALTER USER postgres PASSWORD ...`; macOS Homebrew: your username, no password). `connection refused`: start PostgreSQL (`systemctl start postgresql`, `brew services start postgresql@17`, or the Windows service *postgresql-x64-NN*). |
+| `bash: command not found` or `$'\r': command not found` (Windows) | Run the commands in Git Bash. For a clone made before `.gitattributes` existed, restore the script with Unix line endings: `rm database/setup_db.sh && git checkout -- database/setup_db.sh`. |
+| `psql: command not found` | Add the PostgreSQL `bin` folder to `PATH` (see section 2) and open a new terminal. |
 | Warning "collation version mismatch" | Comes from the local PostgreSQL installation after an OS upgrade; harmless. New databases are created from `template0`. |
+| "500 Internal Server Error" page | The browser only shows a reference id; the server terminal shows `Unhandled error ref=<id> type=<class> code=<code>`. `ECONNREFUSED`: PostgreSQL is not running. `28P01`: `DB_APP_PASSWORD` in `.env` differs from the one used by `setup-db` (run `npm run setup-db` again). `3D000` / `3F000` / `42P01`: database or schema missing (run `npm run setup-db`). `57P01`: the database was reset while the request was running; simply retry. |
 | Correct password rejected | The account is locked for 15 minutes after 5 failed logins; run `npm run setup-db` to reset. |

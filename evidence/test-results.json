@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-12 11:06:16",
+  "generated": "2026-12-12 12:03:49",
   "results": [
     {
       "id": "T01",
@@ -11,8 +11,8 @@
       "actual": "HTTP 302 -> /; dashboard HTTP 200",
       "status": "PASS",
       "evidence": [
-        "Set-Cookie: uni_session=<redacted>; Max-Age=28800; Path=/; Expires=Sat, 12 Dec 2026 12:06:13 GMT; HttpOnly; SameSite=Strict",
-        "audit#1 11:06:13 actor=sv001 event=LOGIN_SUCCESS target=user:sv001 result=SUCCESS details={}"
+        "Set-Cookie: uni_session=<redacted>; Max-Age=28800; Path=/; Expires=Sat, 12 Dec 2026 13:03:46 GMT; HttpOnly; SameSite=Strict",
+        "audit#1 12:03:46 actor=sv001 event=LOGIN_SUCCESS target=user:sv001 result=SUCCESS details={}"
       ]
     },
     {
@@ -26,8 +26,8 @@
       "status": "PASS",
       "evidence": [
         "Message shown: \"Invalid username or password.\"",
-        "audit#3 11:06:13 actor=null event=LOGIN_FAILURE target=user:ghost result=FAILURE details={\"reason\":\"unknown_user\"}",
-        "audit#2 11:06:13 actor=sv001 event=LOGIN_FAILURE target=user:sv001 result=FAILURE details={\"reason\":\"invalid_password\",\"failed_logins\":1}"
+        "audit#3 12:03:46 actor=null event=LOGIN_FAILURE target=user:ghost result=FAILURE details={\"reason\":\"unknown_user\"}",
+        "audit#2 12:03:46 actor=sv001 event=LOGIN_FAILURE target=user:sv001 result=FAILURE details={\"reason\":\"invalid_password\",\"failed_logins\":1}"
       ]
     },
     {
@@ -40,7 +40,7 @@
       "actual": "HTTP 401; generic message: true; session cookie set: false",
       "status": "PASS",
       "evidence": [
-        "audit#4 11:06:13 actor=sv004 event=LOGIN_FAILURE target=user:sv004 result=FAILURE details={\"reason\":\"account_disabled\"}"
+        "audit#4 12:03:46 actor=sv004 event=LOGIN_FAILURE target=user:sv004 result=FAILURE details={\"reason\":\"account_disabled\"}"
       ]
     },
     {
@@ -54,7 +54,7 @@
       "status": "PASS",
       "evidence": [
         "revoked sessions for sv002 in DB: 1",
-        "audit#6 11:06:13 actor=sv002 event=LOGOUT target=user:sv002 result=SUCCESS details={}"
+        "audit#6 12:03:46 actor=sv002 event=LOGOUT target=user:sv002 result=SUCCESS details={}"
       ]
     },
     {
@@ -93,7 +93,7 @@
       "actual": "profile HTTP 403; grades HTTP 403; leaked name: false",
       "status": "PASS",
       "evidence": [
-        "audit#25 11:06:15 actor=sv001 event=RECORD_ACCESS_DENIED target=student:2/grades result=DENIED details={\"path\":\"/students/2/grades\",\"method\":\"GET\"}"
+        "audit#25 12:03:47 actor=sv001 event=RECORD_ACCESS_DENIED target=student:2/grades result=DENIED details={\"path\":\"/students/2/grades\",\"method\":\"GET\"}"
       ]
     },
     {
@@ -106,7 +106,7 @@
       "actual": "HTTP 403; score before=8.50 after=8.50",
       "status": "PASS",
       "evidence": [
-        "audit#27 11:06:15 actor=sv001 event=GRADE_MODIFY_DENIED target=course:1/enrollment:1 result=DENIED details={\"path\":\"/courses/1/grades\",\"roles\":\"STUDENT\",\"method\":\"POST\",\"reason\":\"no_grade_permission\"}"
+        "audit#27 12:03:47 actor=sv001 event=GRADE_MODIFY_DENIED target=course:1/enrollment:1 result=DENIED details={\"path\":\"/courses/1/grades\",\"roles\":\"STUDENT\",\"method\":\"POST\",\"reason\":\"no_grade_permission\"}"
       ]
     },
     {
@@ -130,7 +130,7 @@
       "actual": "HTTP 302; score 6.50 -> 7.25; audit result=SUCCESS",
       "status": "PASS",
       "evidence": [
-        "audit#30 11:06:15 actor=lec.nguyen event=GRADE_UPDATE target=course:1/enrollment:3 result=SUCCESS details={\"new_score\":\"7.25\",\"old_score\":\"6.50\"}"
+        "audit#30 12:03:48 actor=lec.nguyen event=GRADE_UPDATE target=course:1/enrollment:3 result=SUCCESS details={\"new_score\":\"7.25\",\"old_score\":\"6.50\"}"
       ]
     },
     {
@@ -143,7 +143,7 @@
       "actual": "HTTP 403; score before=9.00 after=9.00",
       "status": "PASS",
       "evidence": [
-        "audit#32 11:06:15 actor=lec.nguyen event=GRADE_MODIFY_DENIED target=course:2/enrollment:5 result=DENIED details={\"path\":\"/courses/2/grades\",\"method\":\"POST\",\"reason\":\"course_not_assigned\"}"
+        "audit#32 12:03:48 actor=lec.nguyen event=GRADE_MODIFY_DENIED target=course:2/enrollment:5 result=DENIED details={\"path\":\"/courses/2/grades\",\"method\":\"POST\",\"reason\":\"course_not_assigned\"}"
       ]
     },
     {
@@ -156,7 +156,7 @@
       "actual": "HTTP 302; enrollment id 9 created",
       "status": "PASS",
       "evidence": [
-        "audit#34 11:06:15 actor=registrar event=ENROLLMENT_CREATE target=enrollment:9 result=SUCCESS details={\"course_id\":1,\"student_id\":3}"
+        "audit#34 12:03:48 actor=registrar event=ENROLLMENT_CREATE target=enrollment:9 result=SUCCESS details={\"course_id\":1,\"student_id\":3}"
       ]
     },
     {
@@ -191,7 +191,7 @@
       "actual": "edit HTTP 403; enroll HTTP 403; name now 'Nguyen Van An'",
       "status": "PASS",
       "evidence": [
-        "audit#40 11:06:15 actor=auditor event=RECORD_MODIFY_DENIED target=/enrollments result=DENIED details={\"path\":\"/enrollments\",\"roles\":\"AUDITOR\",\"method\":\"POST\",\"required\":\"enrollment:manage\"}"
+        "audit#40 12:03:48 actor=auditor event=RECORD_MODIFY_DENIED target=/enrollments result=DENIED details={\"path\":\"/enrollments\",\"roles\":\"AUDITOR\",\"method\":\"POST\",\"required\":\"enrollment:manage\"}"
       ]
     },
     {
@@ -204,7 +204,7 @@
       "actual": "HTTP 302; newstaff roles=[REGISTRAR]",
       "status": "PASS",
       "evidence": [
-        "audit#42 11:06:15 actor=admin event=ROLE_ASSIGN target=user:newstaff/role:REGISTRAR result=SUCCESS details={\"role\":\"REGISTRAR\",\"user_id\":11}"
+        "audit#42 12:03:48 actor=admin event=ROLE_ASSIGN target=user:newstaff/role:REGISTRAR result=SUCCESS details={\"role\":\"REGISTRAR\",\"user_id\":11}"
       ]
     },
     {
@@ -252,7 +252,7 @@
       "actual": "action HTTP 403; audit entry #67 actor=registrar result=DENIED; visible to auditor: true",
       "status": "PASS",
       "evidence": [
-        "audit#67 11:06:16 actor=registrar event=GRADE_MODIFY_DENIED target=course:3/enrollment:6 result=DENIED details={\"path\":\"/courses/3/grades\",\"roles\":\"REGISTRAR\",\"method\":\"POST\",\"reason\":\"no_grade_permission\"}"
+        "audit#67 12:03:49 actor=registrar event=GRADE_MODIFY_DENIED target=course:3/enrollment:6 result=DENIED details={\"path\":\"/courses/3/grades\",\"roles\":\"REGISTRAR\",\"method\":\"POST\",\"reason\":\"no_grade_permission\"}"
       ]
     },
     {
@@ -265,7 +265,7 @@
       "actual": "failures [401,401,401,401,401,401]; correct password afterwards HTTP 401; locked=true",
       "status": "PASS",
       "evidence": [
-        "audit#15 11:06:14 actor=lockme event=LOGIN_FAILURE target=user:lockme result=FAILURE details={\"reason\":\"account_locked\"}"
+        "audit#15 12:03:47 actor=lockme event=LOGIN_FAILURE target=user:lockme result=FAILURE details={\"reason\":\"account_locked\"}"
       ]
     },
     {
@@ -278,7 +278,7 @@
       "actual": "HttpOnly=true; SameSite=Strict=true; raw token stored in DB: false",
       "status": "PASS",
       "evidence": [
-        "cookie attrs: Max-Age=28800; Path=/; Expires=Sat, 12 Dec 2026 12:06:14 GMT; HttpOnly; SameSite=Strict"
+        "cookie attrs: Max-Age=28800; Path=/; Expires=Sat, 12 Dec 2026 13:03:47 GMT; HttpOnly; SameSite=Strict"
       ]
     },
     {
@@ -302,7 +302,7 @@
       "actual": "disable HTTP 302; student request afterwards HTTP 302 -> /login",
       "status": "PASS",
       "evidence": [
-        "audit#20 11:06:15 actor=admin event=USER_DISABLE target=user:sv003 result=SUCCESS details={\"user_id\":8}"
+        "audit#20 12:03:47 actor=admin event=USER_DISABLE target=user:sv003 result=SUCCESS details={\"user_id\":8}"
       ]
     },
     {
@@ -337,7 +337,7 @@
       "actual": "own grades HTTP 200; SE202 roster HTTP 200; self-grade HTTP 403, score=null",
       "status": "PASS",
       "evidence": [
-        "audit#53 11:06:15 actor=ta.khoa event=GRADE_MODIFY_DENIED target=course:3/enrollment:8 result=DENIED details={\"path\":\"/courses/3/grades\",\"method\":\"POST\",\"reason\":\"self_grading\"}"
+        "audit#53 12:03:48 actor=ta.khoa event=GRADE_MODIFY_DENIED target=course:3/enrollment:8 result=DENIED details={\"path\":\"/courses/3/grades\",\"method\":\"POST\",\"reason\":\"self_grading\"}"
       ]
     },
     {

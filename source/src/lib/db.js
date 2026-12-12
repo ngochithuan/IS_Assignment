@@ -10,7 +10,7 @@
 const { Pool } = require('pg');
 
 function createPool(cfg) {
-  return new Pool({
+  const pool = new Pool({
     host: cfg.DB_HOST,
     port: cfg.DB_PORT,
     database: cfg.DB_NAME,
@@ -20,6 +20,14 @@ function createPool(cfg) {
     application_name: 'unirecords-web',
     options: '-c search_path=uni -c statement_timeout=5000',
   });
+  // An idle connection can be closed by the server (database reset with
+  // `npm run setup-db`, PostgreSQL restart). Without this listener the
+  // 'error' event is unhandled and crashes the process. The pool already
+  // discards the broken client, so new requests simply open a fresh one.
+  pool.on('error', (err) => {
+    console.error(`PostgreSQL idle connection closed (code=${err.code || 'unknown'})`);
+  });
+  return pool;
 }
 
 class RequestDb {

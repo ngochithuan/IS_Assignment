@@ -141,7 +141,9 @@ function createApp(overrides = {}) {
     if (status === 400) message = err instanceof HttpError ? err.message : 'Malformed request';
     if (status >= 500) {
       const ref = crypto.randomBytes(4).toString('hex');
-      console.error(`Unhandled error ref=${ref} type=${err.constructor && err.constructor.name}`);
+      // Server console only (never sent to the browser): the error class and
+      // the PostgreSQL SQLSTATE code, e.g. 42P01 = table missing, 28P01 = bad password.
+      console.error(`Unhandled error ref=${ref} type=${err.constructor && err.constructor.name} code=${err.code || '-'}`);
       message = `An unexpected error occurred (reference ${ref}).`;
     }
     try { if (req.db) await req.db.rollback(); } catch { /* connection already broken */ }
